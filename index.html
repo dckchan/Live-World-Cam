@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Live Cam Viewer</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            min-height: 100vh;
+            color: #fff;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            text-align: center;
+            padding: 40px 0;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            background: linear-gradient(90deg, #00d9ff, #00ff88);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .subtitle {
+            color: #888;
+            font-size: 1.1rem;
+        }
+
+        .search-box {
+            display: flex;
+            max-width: 600px;
+            margin: 30px auto;
+            gap: 10px;
+        }
+
+        input[type="text"] {
+            flex: 1;
+            padding: 15px 20px;
+            font-size: 1rem;
+            border: 2px solid #333;
+            border-radius: 10px;
+            background: #1e1e3f;
+            color: #fff;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+
+        input[type="text"]:focus {
+            border-color: #00d9ff;
+        }
+
+        input[type="text"]::placeholder {
+            color: #666;
+        }
+
+        button {
+            padding: 15px 30px;
+            font-size: 1rem;
+            font-weight: 600;
+            border: none;
+            border-radius: 10px;
+            background: linear-gradient(90deg, #00d9ff, #00ff88);
+            color: #1a1a2e;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(0, 217, 255, 0.3);
+        }
+
+        .video-container {
+            margin-top: 30px;
+            position: relative;
+            padding-bottom: 56.25%;
+            height: 0;
+            border-radius: 15px;
+            overflow: hidden;
+            background: #1e1e3f;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+        }
+
+        .video-container iframe {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            border: none;
+        }
+
+        .placeholder {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            text-align: center;
+            color: #666;
+        }
+
+        .placeholder svg {
+            width: 80px;
+            height: 80px;
+            margin-bottom: 20px;
+            opacity: 0.5;
+        }
+
+        .info {
+            text-align: center;
+            margin-top: 20px;
+            color: #888;
+            font-size: 0.9rem;
+        }
+
+        .popular-places {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .place-chip {
+            padding: 8px 16px;
+            background: #2a2a4a;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .place-chip:hover {
+            background: #3a3a5a;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🌍 Live Cam Viewer</h1>
+            <p class="subtitle">Watch live webcams from anywhere in the world</p>
+        </header>
+
+        <div class="search-box">
+            <input
+                type="text"
+                id="locationInput"
+                placeholder="Enter a city, place, or country..."
+                onkeypress="if(event.key === 'Enter') searchCam()"
+            >
+            <button onclick="searchCam()">Search</button>
+        </div>
+
+        <div class="popular-places">
+            <span class="place-chip" onclick="searchByPlace('Times Square New York')">Times Square</span>
+            <span class="place-chip" onclick="searchByPlace('Tokyo Shibuya')">Tokyo</span>
+            <span class="place-chip" onclick="searchByPlace('Paris Eiffel Tower')">Paris</span>
+            <span class="place-chip" onclick="searchByPlace('London Trafalgar Square')">London</span>
+            <span class="place-chip" onclick="searchByPlace('Dubai Marina')">Dubai</span>
+            <span class="place-chip" onclick="searchByPlace('Venice Beach')">Venice Beach</span>
+        </div>
+
+        <div class="video-container">
+            <div class="placeholder" id="placeholder">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                    <path d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"/>
+                </svg>
+                <p>Enter a location to find live webcams</p>
+            </div>
+            <iframe
+                id="camFrame"
+                title="Live Cam"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                allowfullscreen
+                style="display: none;"
+            ></iframe>
+        </div>
+
+        <p class="info">
+            Powered by YouTube Live • Webcams are subject to availability
+        </p>
+    </div>
+
+    <script>
+        function searchCam() {
+            const location = document.getElementById('locationInput').value.trim();
+
+            if (!location) {
+                alert('Please enter a location');
+                return;
+            }
+
+            // Search YouTube for live webcams at the specified location
+            const searchQuery = encodeURIComponent(`${location} live cam 4k`);
+            const youtubeSearchUrl = `https://www.youtube.com/results?search_query=${searchQuery}`;
+
+            // Open YouTube search results in a new tab
+            window.open(youtubeSearchUrl, '_blank');
+
+            // Also try to embed if there's a known live cam
+            // Note: YouTube doesn't allow direct embedding of search results,
+            // so we open the search page for the user to select a live stream
+        }
+
+        function searchByPlace(place) {
+            document.getElementById('locationInput').value = place;
+            searchCam();
+        }
+
+        // Alternative: Direct embed approach for specific known webcams
+        function showEmbed(videoId) {
+            const placeholder = document.getElementById('placeholder');
+            const camFrame = document.getElementById('camFrame');
+
+            camFrame.src = `https://www.youtube.com/embed/${videoId}?autoplay=1`;
+            camFrame.style.display = 'block';
+            placeholder.style.display = 'none';
+        }
+    </script>
+</body>
+</html>
